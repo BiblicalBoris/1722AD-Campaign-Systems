@@ -1,0 +1,13 @@
+1722 AD - Campaign Systems: a historical nation-roleplay campaign layer for the Geopolitical Earth 2016 map (36-nation 1722 scenario).
+
+Open the "1722 AD - Campaign Systems" entry in the Game menu to use everything below. Province details (fertility, farm, fort, occupation) show when you tap a province.
+
+- Calendar and seasons: 1 turn = 1 month from March 1722. Northern winter stops farm output (0%) and the fall harvest doubles it (200%); tropics keep 20% in winter.
+- Food: armies eat 1 food per turn. Build and upgrade farms; surplus fills reserves, and shortages starve armies.
+- Forts: star-fort icon. Forts absorb defender losses until destroyed. Building one costs gold and has a cooldown. Tribal nations cannot build forts.
+- Diplomacy: everyone starts at peace. Declare war (effective next turn) before attacking; offer and accept peace or alliances.
+- Field Artillery card: bought with gold, damages an adjacent enemy province (war required).
+- Occupation: newly captured provinces need a garrison and pay no gold for 3 turns.
+- Gifts: gold and food gifts are capped at 30% of your income and arrive after 2 turns; province gifts require a 20-turn alliance and a shared border or coastline. All transfers appear in a public ledger.
+
+Settings are configured when creating the game.
