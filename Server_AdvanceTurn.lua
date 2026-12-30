@@ -499,6 +499,10 @@ function Server_AdvanceTurn_Order(game,o,result,skip,add)
   return
  end
  if o.proxyType=="GameOrderPlayCardBomb" then
+  -- v0.75: AIs never play cards in this campaign. Skip AI bombs here so the
+  -- 15% give-back is never added for a bomb another mod would cancel.
+  local bp=game.Game.Players[o.PlayerID]
+  if bp and bp.IsAIOrHumanTurnedIntoAI then skip(WL.ModOrderControl.SkipAndSupressSkippedMessage);return end
   local tid=o.TargetTerritoryID
   local tt=tid and current(game).Territories[tid]
   if tt then
