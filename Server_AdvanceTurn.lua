@@ -378,8 +378,9 @@ end
 local function name(game,pid)
  local gp=game.Game.Players[pid]
  if gp then
-  local ok,n=pcall(function() return gp.DisplayName(nil,false) end)
-  if ok and n then return n end
+  -- v0.74: War.app's sandbox has no pcall; call DisplayName directly.
+  local n=gp.DisplayName(nil,false)
+  if n then return n end
  end
  return "Player "..tostring(pid)
 end
