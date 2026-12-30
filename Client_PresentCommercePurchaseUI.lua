@@ -394,11 +394,56 @@ local function territoryPicker(game,fn,close)
  end
  UI.PromptFromList("Choose a province",options)
 end
+-- v0.77: campaign rules shown in-game (Game > 1722 AD Campaign Systems > Campaign Rules)
+local RULES={
+  "1722 ALTERNATE HISTORY ROLEPLAY RULES",
+  "",
+  "GENERAL RULES",
+  "- Declare war publicly before attacking. Post it in public chat on the turn you declare in the diplo mod, and give a reason: territorial expansion, political fallout, defense of an ally, a broken treaty, a trade dispute, and so on.",
+  "- No attacking without a declaration. Any attack on a nation you haven't publicly declared war on breaks the rules.",
+  "- Announce peace and alliances publicly. When you make peace or form an alliance, post it in public chat with the terms.",
+  "- Stay realistic to your nation and its people. Your wars, alliances and deals should make sense for your nation in 1722: its interests, its neighbors, its rivals, and what its people would support.",
+  "- High Tribunal rulings are final.",
+  "",
+  "GIFTING TERRITORY (GIFT CARD)",
+  "- You can only gift a province to an ally of at least 12 turns.",
+  "- The ally has to be a nation you border, or the province has to be coastal.",
+  "- The province has to be behind the front lines, not in the path of an enemy attack.",
+  "- The receiving ally must declare war the same turn you gift it, so the province can be attacked the turn they receive it.",
+  "- Announce the gift in public chat on the turn you play the card, the same way you'd announce a declaration of war.",
+  "- You can't gift your capital.",
+  "- You can't gift land if you'd have none left the next turn.",
+  "",
+  "SELLING AND BUYING LAND",
+  "- Land that's being sold or bought doesn't follow the gifting rules above.",
+  "- You can sell or buy land with any nation, as long as the deal isn't used to block an enemy's route to attack.",
+  "",
+  "GIFTING GOLD",
+  "- You can gift up to 30% of the gold your nation makes per turn.",
+  "",
+  "GIFTING FOOD",
+  "- You can gift up to 30% of the food your nation makes per turn.",
+  "",
+  "BREAKING THE RULES",
+  "- Anyone who breaks these rules can be declared a Public Enemy (PE). The High Tribunal will then keep sanctioning that nation until it's making effectively no gold per turn and is helpless."
+}
+local function showRules(game)
+ game.CreateDialog(function(parent,setMax,setScroll,g,done)
+  setMax(600,700);setScroll(false,true)
+  local r=UI.CreateVerticalLayoutGroup(parent)
+  for _,l in ipairs(RULES) do
+   local lab=UI.CreateLabel(r).SetText(l)
+   if l~="" and l:sub(1,1)~="-" then lab.SetColor("#EAC86D") end
+  end
+  UI.CreateButton(r).SetText("Close").SetOnClick(function() done() end)
+ end)
+end
 function M.render(rootParent,game,close,purchaseOnly)
  local root=UI.CreateVerticalLayoutGroup(rootParent)
  local c=R.config(Mod.Settings)
  local function heading(s) UI.CreateLabel(root).SetText(s).SetColor("#EAC86D") end
  local function btn(text,fn) UI.CreateButton(root).SetText(text).SetOnClick(fn) end
+ if not purchaseOnly then btn("Campaign Rules",function() showRules(game) end) end
  if not game.Us then UI.CreateLabel(root).SetText("Campaign statistics are private.");return end
  local data=R.fixKeys(Mod.PlayerGameData or {});local pub=R.fixKeys(Mod.PublicGameData or {})
  local stats=data.stats or {};local pid=game.Us.ID
