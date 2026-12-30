@@ -336,7 +336,7 @@ end)()
 function Client_PresentConfigureUI(rootParent)
   local c=R.config(Mod.Settings)
   local root=UI.CreateVerticalLayoutGroup(rootParent)
-  UI.CreateLabel(root).SetText("1722 AD | Farms & forts (v0.75)")
+  UI.CreateLabel(root).SetText("1722 AD | Farms & forts (v0.76)")
   UI.CreateLabel(root).SetText("This mod only runs farms, food and forts. Diplomacy, gifting and cards come from War.app settings and ready-made mods.")
   CampaignInputs={}
   for _,k in ipairs({"ReserveCap","FarmMax","StartingFarmLevel","StartingFoodSurplus","FortPrice","FortCooldown","BombPercent","FortIncrement","FortMax","DefaultFertility","StartMonth","StartYear","WinterPercent","TropicalWinterPercent","TropicNorthY","TropicSouthY","FoodGiftPercent","SurplusMin","SurplusMax","HomeRadius","MajorTroops","TinyTroops","MajorSurplusMin","MajorSurplusMax","TinySurplusMin","TinySurplusMax","MarkerOffsetY","MarkerFontSize"}) do

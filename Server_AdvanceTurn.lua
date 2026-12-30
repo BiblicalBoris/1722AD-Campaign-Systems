@@ -337,7 +337,7 @@ end)()
 -- Diplomacy, gifting, cards and income are handled by War.app settings and
 -- ready-made mods; that code has been deleted from this mod.
 local D,C,T
-local bombAdj,farmBuilt,seenOwner,pendingBuilds,pendingForts,foodSent,fortAt
+local bombChecks,bombSeq,farmBuilt,seenOwner,pendingBuilds,pendingForts,foodSent,fortAt
 local function current(game) return game.ServerGame.LatestTurnStanding end
 local function active(game,p) return game.Game.PlayingPlayers[p]~=nil end
 local function event(pid,msg,mods) return WL.GameOrderEvent.Create(pid,msg,{},mods) end
@@ -422,7 +422,7 @@ end
 function Server_AdvanceTurn_Start(game,add)
  C=R.config(Mod.Settings);D=R.fixKeys(Mod.PrivateGameData);if D then Mod.PrivateGameData=D end;T=game.Game.TurnNumber
  D.farms=D.farms or {};D.forts=D.forts or {};D.owners=D.owners or {};D.reserves=D.reserves or {};D.stats=D.stats or {};D.lastFort=D.lastFort or {};D.grades=D.grades or {}
- seenOwner={};farmBuilt={};bombAdj={};pendingBuilds={};pendingForts={};foodSent={};fortAt={};D.ships=D.ships or {}
+ seenOwner={};farmBuilt={};bombChecks={};bombSeq=0;pendingBuilds={};pendingForts={};foodSent={};fortAt={};D.ships=D.ships or {}
  for id,t in R.byId(current(game).Territories) do seenOwner[id]=t.OwnerPlayerID end
 end
 local function commands(game,o,skip,add)
@@ -489,34 +489,43 @@ local function commands(game,o,skip,add)
 end
 function Server_AdvanceTurn_Order(game,o,result,skip,add)
  if not D then return end
- if o.proxyType=="GameOrderCustom" then commands(game,o,skip,add);return end
- -- v0.74: Bomb card kills BombPercent% (default 15%) instead of War.app's
- -- fixed 50%. The bomb still resolves normally (card used up); right after
- -- it an event gives back the difference.
- if o.proxyType=="GameOrderDeploy" then
-  local did=o.DeployOn;local dn=o.NumArmies
-  if did and type(dn)=="number" then bombAdj[did]=(bombAdj[did] or 0)+dn end
-  return
+ if o.proxyType=="GameOrderCustom" then
+  -- v0.76: server-made bomb check (see below). Only checks this server
+  -- created earlier in the same turn are honoured; anything else is ignored.
+  local key=o.Payload and o.Payload:match("^1722bomb|(%d+)$")
+  if key then
+   skip(WL.ModOrderControl.SkipAndSupressSkippedMessage)
+   local chk=bombChecks[key];bombChecks[key]=nil
+   if chk then
+    local tt=current(game).Territories[chk.tid]
+    local now=tt and tt.NumArmies.NumArmies or chk.before
+    local killed=chk.before-now
+    local want=math.floor(chk.before*(C.BombPercent or 15)/100+0.5)
+    local back=killed-want
+    if killed>0 and back>0 then
+     local m=WL.TerritoryModification.Create(chk.tid);m.AddArmies=back
+     add(WL.GameOrderEvent.Create(chk.pid,"Bomb strike at "..game.Map.Territories[chk.tid].Name..": "..want.." armies killed ("..(C.BombPercent or 15).."%)",{},{m}))
+    end
+   end
+   return
+  end
+  commands(game,o,skip,add);return
  end
+ -- Bomb card kills BombPercent% (default 15%) instead of War.app's fixed
+ -- 50%. v0.76: the give-back is only added once the bomb has really landed.
+ -- Right after the bomb order a hidden check order runs; it compares the
+ -- target's armies before and after. If another mod (Advanced Diplo:
+ -- bombing a nation you are at peace with, AI's don't play cards) cancelled
+ -- the bomb, nothing died and nothing is given back.
  if o.proxyType=="GameOrderPlayCardBomb" then
-  -- v0.75: AIs never play cards in this campaign. Skip AI bombs here so the
-  -- 15% give-back is never added for a bomb another mod would cancel.
   local bp=game.Game.Players[o.PlayerID]
   if bp and bp.IsAIOrHumanTurnedIntoAI then skip(WL.ModOrderControl.SkipAndSupressSkippedMessage);return end
   local tid=o.TargetTerritoryID
   local tt=tid and current(game).Territories[tid]
   if tt then
-   -- Mid-turn the standing is still the start-of-turn one, so add this
-   -- turn's deployments (bombs resolve after deploying) and earlier bombs.
-   local n=math.max(0,tt.NumArmies.NumArmies+(bombAdj[tid] or 0))
-   local native=math.floor(n/2)
-   local want=math.floor(n*(C.BombPercent or 15)/100+0.5)
-   local back=native-want
-   if back>0 then
-    local m=WL.TerritoryModification.Create(tid);m.AddArmies=back
-    bombAdj[tid]=(bombAdj[tid] or 0)-want
-    add(WL.GameOrderEvent.Create(o.PlayerID,"Bomb strike at "..game.Map.Territories[tid].Name..": "..want.." armies killed ("..(C.BombPercent or 15).."%)",{},{m}))
-   end
+   bombSeq=bombSeq+1;local key=tostring(bombSeq)
+   bombChecks[key]={tid=tid,pid=o.PlayerID,before=tt.NumArmies.NumArmies}
+   add(WL.GameOrderCustom.Create(o.PlayerID,"Bomb check","1722bomb|"..key))
   end
   return
  end
