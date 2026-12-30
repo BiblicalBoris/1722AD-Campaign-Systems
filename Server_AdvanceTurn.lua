@@ -4,7 +4,7 @@ local R=(function()
 local R = {}
 R.defaults = {
   ReserveCap=15000, FarmMax=20, StartingFarmLevel=3, StartingFoodSurplus=300, FortCost=250, FortInterval=30,
-  FortIncrement=50, FortMax=5,
+  FortIncrement=50, FortMax=5, FortCooldown=30, BombPercent=15,
   DefaultFertility=3, ApplyCarry=false, AllowProvisionalFertility=false, ShowSetupTools=false, StartFarms=true, StartForts=true, AIManageFarms=true,
   EnableFood=true, EnableForts=true,
   ExtraFortNames="Kiev, New York City, Quebec City, Buenos Aires, Rio de Janeiro, Belgium, Cairo", TribalSlots="AH,AI,AK,AM,Q,X,AD",
@@ -337,7 +337,7 @@ end)()
 -- Diplomacy, gifting, cards and income are handled by War.app settings and
 -- ready-made mods; that code has been deleted from this mod.
 local D,C,T
-local farmBuilt,seenOwner,pendingBuilds,pendingForts,foodSent,fortAt
+local bombAdj,farmBuilt,seenOwner,pendingBuilds,pendingForts,foodSent,fortAt
 local function current(game) return game.ServerGame.LatestTurnStanding end
 local function active(game,p) return game.Game.PlayingPlayers[p]~=nil end
 local function event(pid,msg,mods) return WL.GameOrderEvent.Create(pid,msg,{},mods) end
@@ -421,7 +421,7 @@ end
 function Server_AdvanceTurn_Start(game,add)
  C=R.config(Mod.Settings);D=R.fixKeys(Mod.PrivateGameData);if D then Mod.PrivateGameData=D end;T=game.Game.TurnNumber
  D.farms=D.farms or {};D.forts=D.forts or {};D.owners=D.owners or {};D.reserves=D.reserves or {};D.stats=D.stats or {};D.lastFort=D.lastFort or {};D.grades=D.grades or {}
- seenOwner={};farmBuilt={};pendingBuilds={};pendingForts={};foodSent={};fortAt={};D.ships=D.ships or {}
+ seenOwner={};farmBuilt={};bombAdj={};pendingBuilds={};pendingForts={};foodSent={};fortAt={};D.ships=D.ships or {}
  for id,t in R.byId(current(game).Territories) do seenOwner[id]=t.OwnerPlayerID end
 end
 local function commands(game,o,skip,add)
@@ -458,6 +458,13 @@ local function commands(game,o,skip,add)
   if ok and not upgrade and C.FarmFortLock and ((D.farms[a] or 0)>0 or farmBuilt[a]) then
    reject(p,"Fort order rejected: this province has a farm. A province can hold a farm or a fort, not both.",skip,add);return
   end
+  -- v0.74: one fort build or upgrade per FortCooldown turns (starting forts
+  -- count as built on turn 0).
+  local cd=C.FortCooldown or 30
+  local last=D.lastFort[p]
+  if ok and cd>0 and last~=nil and T-last<cd then
+   reject(p,"Fort order rejected: one fort build or upgrade every "..cd.." turns. Next fort action allowed on turn "..(last+cd)..".",skip,add);return
+  end
   if not ok or not cost(o,price) then
    reject(p,"Fort order invalid: own the province, one fort action per turn, upgrade one level at a time (max "..C.FortMax.."), price "..price.." gold.",skip,add);return
   end
@@ -482,6 +489,32 @@ end
 function Server_AdvanceTurn_Order(game,o,result,skip,add)
  if not D then return end
  if o.proxyType=="GameOrderCustom" then commands(game,o,skip,add);return end
+ -- v0.74: Bomb card kills BombPercent% (default 15%) instead of War.app's
+ -- fixed 50%. The bomb still resolves normally (card used up); right after
+ -- it an event gives back the difference.
+ if o.proxyType=="GameOrderDeploy" then
+  local did=o.DeployOn;local dn=o.NumArmies
+  if did and type(dn)=="number" then bombAdj[did]=(bombAdj[did] or 0)+dn end
+  return
+ end
+ if o.proxyType=="GameOrderPlayCardBomb" then
+  local tid=o.TargetTerritoryID
+  local tt=tid and current(game).Territories[tid]
+  if tt then
+   -- Mid-turn the standing is still the start-of-turn one, so add this
+   -- turn's deployments (bombs resolve after deploying) and earlier bombs.
+   local n=math.max(0,tt.NumArmies.NumArmies+(bombAdj[tid] or 0))
+   local native=math.floor(n/2)
+   local want=math.floor(n*(C.BombPercent or 15)/100+0.5)
+   local back=native-want
+   if back>0 then
+    local m=WL.TerritoryModification.Create(tid);m.AddArmies=back
+    bombAdj[tid]=(bombAdj[tid] or 0)-want
+    add(WL.GameOrderEvent.Create(o.PlayerID,"Bomb strike at "..game.Map.Territories[tid].Name..": "..want.." armies killed ("..(C.BombPercent or 15).."%)",{},{m}))
+   end
+  end
+  return
+ end
  if o.proxyType~="GameOrderAttackTransfer" or not result or result.IsNullified then return end
  local p=o.PlayerID;local from=province(game,o.From);local to=province(game,o.To)
  if not from or not to or from.OwnerPlayerID~=p then return end

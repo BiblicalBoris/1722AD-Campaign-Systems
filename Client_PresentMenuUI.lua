@@ -5,7 +5,7 @@ local R=(function()
 local R = {}
 R.defaults = {
   ReserveCap=15000, FarmMax=20, StartingFarmLevel=3, StartingFoodSurplus=300, FortCost=250, FortInterval=30,
-  FortIncrement=50, FortMax=5,
+  FortIncrement=50, FortMax=5, FortCooldown=30, BombPercent=15,
   DefaultFertility=3, ApplyCarry=false, AllowProvisionalFertility=false, ShowSetupTools=false, StartFarms=true, StartForts=true, AIManageFarms=true,
   EnableFood=true, EnableForts=true,
   ExtraFortNames="Kiev, New York City, Quebec City, Buenos Aires, Rio de Janeiro, Belgium, Cairo", TribalSlots="AH,AI,AK,AM,Q,X,AD",
@@ -444,6 +444,11 @@ function M.render(rootParent,game,close,purchaseOnly)
   for _,o in ipairs(game.Orders) do
    local action=R.command(o.proxyType=="GameOrderCustom" and o.Payload or nil)
    if action=="fort" then UI.Alert("One fort build or upgrade per turn; remove the queued fort order first.");return end
+  end
+  -- v0.74: one fort build or upgrade every FortCooldown turns.
+  local cd=c.FortCooldown or 30
+  if cd>0 and data.lastFort~=nil and game.Game.TurnNumber-data.lastFort<cd then
+   UI.Alert("Forts can be built or upgraded once every "..cd.." turns. Your next fort action is allowed on turn "..(data.lastFort+cd)..".");return
   end
   territoryPicker(game,function(id,name)
    local t=game.LatestStanding.Territories[id]

@@ -4,7 +4,7 @@ local R=(function()
 local R = {}
 R.defaults = {
   ReserveCap=15000, FarmMax=20, StartingFarmLevel=3, StartingFoodSurplus=300, FortCost=250, FortInterval=30,
-  FortIncrement=50, FortMax=5,
+  FortIncrement=50, FortMax=5, FortCooldown=30, BombPercent=15,
   DefaultFertility=3, ApplyCarry=false, AllowProvisionalFertility=false, ShowSetupTools=false, StartFarms=true, StartForts=true, AIManageFarms=true,
   EnableFood=true, EnableForts=true,
   ExtraFortNames="Kiev, New York City, Quebec City, Buenos Aires, Rio de Janeiro, Belgium, Cairo", TribalSlots="AH,AI,AK,AM,Q,X,AD",
@@ -336,7 +336,7 @@ end)()
 function Client_SaveConfigureUI(alert,addCard)
   local c=R.config(Mod.Settings)
   if CampaignInputs then
-    local bounds={ReserveCap={1,100000000},FarmMax={1,20},StartingFarmLevel={1,20},StartingFoodSurplus={0,100000},FortPrice={1,10000000},FortIncrement={1,100000},FortMax={1,20},DefaultFertility={1,5},StartMonth={1,12},StartYear={1,3000},WinterPercent={0,100},TropicalWinterPercent={0,100},TropicNorthY={0,100000},TropicSouthY={0,100000},FoodGiftPercent={0,100},SurplusMin={0,100000},SurplusMax={0,100000},HomeRadius={0,100000},MajorTroops={0,1000000},TinyTroops={0,1000000},MajorSurplusMin={0,100000},MajorSurplusMax={0,100000},TinySurplusMin={0,100000},TinySurplusMax={0,100000},MarkerOffsetY={-200,200},MarkerFontSize={1,40}}
+    local bounds={ReserveCap={1,100000000},FarmMax={1,20},StartingFarmLevel={1,20},StartingFoodSurplus={0,100000},FortPrice={1,10000000},FortCooldown={0,1000},BombPercent={0,100},FortIncrement={1,100000},FortMax={1,20},DefaultFertility={1,5},StartMonth={1,12},StartYear={1,3000},WinterPercent={0,100},TropicalWinterPercent={0,100},TropicNorthY={0,100000},TropicSouthY={0,100000},FoodGiftPercent={0,100},SurplusMin={0,100000},SurplusMax={0,100000},HomeRadius={0,100000},MajorTroops={0,1000000},TinyTroops={0,1000000},MajorSurplusMin={0,100000},MajorSurplusMax={0,100000},TinySurplusMin={0,100000},TinySurplusMax={0,100000},MarkerOffsetY={-200,200},MarkerFontSize={1,40}}
     for k,b in pairs(bounds) do
      if CampaignInputs[k] then
       local n=R.int(CampaignInputs[k].GetText(),b[1],b[2])

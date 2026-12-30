@@ -4,7 +4,7 @@ local R=(function()
 local R = {}
 R.defaults = {
   ReserveCap=15000, FarmMax=20, StartingFarmLevel=3, StartingFoodSurplus=300, FortCost=250, FortInterval=30,
-  FortIncrement=50, FortMax=5,
+  FortIncrement=50, FortMax=5, FortCooldown=30, BombPercent=15,
   DefaultFertility=3, ApplyCarry=false, AllowProvisionalFertility=false, ShowSetupTools=false, StartFarms=true, StartForts=true, AIManageFarms=true,
   EnableFood=true, EnableForts=true,
   ExtraFortNames="Kiev, New York City, Quebec City, Buenos Aires, Rio de Janeiro, Belgium, Cairo", TribalSlots="AH,AI,AK,AM,Q,X,AD",
@@ -336,10 +336,10 @@ end)()
 function Client_PresentConfigureUI(rootParent)
   local c=R.config(Mod.Settings)
   local root=UI.CreateVerticalLayoutGroup(rootParent)
-  UI.CreateLabel(root).SetText("1722 AD | Farms & forts (v0.73)")
+  UI.CreateLabel(root).SetText("1722 AD | Farms & forts (v0.74)")
   UI.CreateLabel(root).SetText("This mod only runs farms, food and forts. Diplomacy, gifting and cards come from War.app settings and ready-made mods.")
   CampaignInputs={}
-  for _,k in ipairs({"ReserveCap","FarmMax","StartingFarmLevel","StartingFoodSurplus","FortPrice","FortIncrement","FortMax","DefaultFertility","StartMonth","StartYear","WinterPercent","TropicalWinterPercent","TropicNorthY","TropicSouthY","FoodGiftPercent","SurplusMin","SurplusMax","HomeRadius","MajorTroops","TinyTroops","MajorSurplusMin","MajorSurplusMax","TinySurplusMin","TinySurplusMax","MarkerOffsetY","MarkerFontSize"}) do
+  for _,k in ipairs({"ReserveCap","FarmMax","StartingFarmLevel","StartingFoodSurplus","FortPrice","FortCooldown","BombPercent","FortIncrement","FortMax","DefaultFertility","StartMonth","StartYear","WinterPercent","TropicalWinterPercent","TropicNorthY","TropicSouthY","FoodGiftPercent","SurplusMin","SurplusMax","HomeRadius","MajorTroops","TinyTroops","MajorSurplusMin","MajorSurplusMax","TinySurplusMin","TinySurplusMax","MarkerOffsetY","MarkerFontSize"}) do
     UI.CreateLabel(root).SetText(k)
     CampaignInputs[k]=UI.CreateTextInputField(root).SetPreferredWidth(160).SetText(tostring(c[k]))
   end

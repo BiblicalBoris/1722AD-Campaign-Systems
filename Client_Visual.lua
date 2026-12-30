@@ -4,7 +4,7 @@ local R=(function()
 local R = {}
 R.defaults = {
   ReserveCap=15000, FarmMax=20, StartingFarmLevel=3, StartingFoodSurplus=300, FortCost=250, FortInterval=30,
-  FortIncrement=50, FortMax=5,
+  FortIncrement=50, FortMax=5, FortCooldown=30, BombPercent=15,
   DefaultFertility=3, ApplyCarry=false, AllowProvisionalFertility=false, ShowSetupTools=false, StartFarms=true, StartForts=true, AIManageFarms=true,
   EnableFood=true, EnableForts=true,
   ExtraFortNames="Kiev, New York City, Quebec City, Buenos Aires, Rio de Janeiro, Belgium, Cairo", TribalSlots="AH,AI,AK,AM,Q,X,AD",
